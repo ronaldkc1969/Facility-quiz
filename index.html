@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>施設種別確認クイズ</title>
+<style>
+  :root{
+    --main:#2e6f6e;
+    --main-dark:#1f4f4e;
+    --accent:#e08a3c;
+    --bg:#f4f6f5;
+    --card:#ffffff;
+    --text:#2a2a2a;
+    --sub:#6b7a79;
+    --ok:#2e8b57;
+    --ng:#c0392b;
+    --border:#dfe6e5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-text-size-adjust:100%;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+  }
+  header{
+    background:var(--main);
+    color:#fff;
+    padding:16px 16px 14px;
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  header h1{
+    margin:0;
+    font-size:17px;
+    font-weight:700;
+  }
+  header .userline{
+    font-size:12px;
+    opacity:.85;
+    margin-top:4px;
+  }
+  .tabs{
+    display:flex;
+    overflow-x:auto;
+    background:var(--main-dark);
+    -webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    flex:0 0 auto;
+    padding:10px 12px;
+    font-size:12.5px;
+    color:#dfeceb;
+    background:transparent;
+    border:none;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+  .tab-btn.active{
+    color:#fff;
+    border-bottom:3px solid var(--accent);
+    font-weight:700;
+  }
+  main{
+    flex:1;
+    padding:18px 16px 40px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:20px 18px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+    border:1px solid var(--border);
+  }
+  .name-screen{
+    margin-top:10vh;
+    text-align:center;
+  }
+  .name-screen h2{
+    font-size:18px;
+    margin-bottom:6px;
+  }
+  .name-screen p{
+    font-size:13px;
+    color:var(--sub);
+    margin-bottom:20px;
+  }
+  input[type="text"], textarea{
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:15px;
+    font-family:inherit;
+    background:#fbfcfc;
+  }
+  textarea{
+    min-height:90px;
+    resize:vertical;
+  }
+  .primary-btn{
+    width:100%;
+    margin-top:14px;
+    padding:13px 14px;
+    border:none;
+    border-radius:10px;
+    background:var(--main);
+    color:#fff;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .primary-btn:disabled{
+    background:#b7c6c5;
+  }
+  .secondary-btn{
+    width:100%;
+    margin-top:10px;
+    padding:12px 14px;
+    border:1px solid var(--main);
+    border-radius:10px;
+    background:#fff;
+    color:var(--main);
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .progress-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12.5px;
+    color:var(--sub);
+    margin-bottom:10px;
+  }
+  .progress-bar{
+    height:6px;
+    background:var(--border);
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+  .progress-bar-inner{
+    height:100%;
+    background:var(--accent);
+  }
+  .category-badge{
+    display:inline-block;
+    font-size:11.5px;
+    background:#e6f0ef;
+    color:var(--main-dark);
+    padding:3px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+    font-weight:700;
+  }
+  .question-text{
+    font-size:16px;
+    line-height:1.6;
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  .result-box{
+    margin-top:16px;
+    padding:14px;
+    border-radius:10px;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+  .result-box.ok{
+    background:#eaf6ef;
+    border:1px solid #bfe3cc;
+  }
+  .result-box.ng{
+    background:#fbebe9;
+    border:1px solid #f0c4bd;
+  }
+  .result-label{
+    font-weight:800;
+    font-size:15px;
+    margin-bottom:6px;
+  }
+  .result-label.ok{color:var(--ok);}
+  .result-label.ng{color:var(--ng);}
+  .answer-title{
+    font-weight:700;
+    margin-top:8px;
+    margin-bottom:2px;
+    font-size:12.5px;
+    color:var(--sub);
+  }
+  .note{
+    font-size:11.5px;
+    color:var(--sub);
+    margin-top:14px;
+    line-height:1.6;
+  }
+  .facility-select{
+    text-align:center;
+    margin-top:6vh;
+  }
+  .facility-select h2{
+    font-size:16px;
+    margin-bottom:16px;
+  }
+  .fac-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .fac-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 8px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--main-dark);
+    cursor:pointer;
+  }
+  .fac-card .sub{
+    display:block;
+    font-size:11px;
+    color:var(--sub);
+    font-weight:400;
+    margin-top:4px;
+  }
+  .complete-screen{
+    text-align:center;
+    padding:10px 4px;
+  }
+  .score-big{
+    font-size:36px;
+    font-weight:800;
+    color:var(--main);
+    margin:10px 0 4px;
+  }
+  .score-sub{
+    font-size:13px;
+    color:var(--sub);
+    margin-bottom:18px;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== データ ===================== */
+const FACILITIES = [
+  {
+    key: "fukushi",
+    name: "福祉事務所",
+    questions: [
+      {cat:"目的", q:"福祉事務所の主な役割は何か。", a:"福祉六法に関する事務を行い、生活保護をはじめとする福祉行政を担う社会福祉行政機関である。", kw:["福祉六法","生活保護","行政機関"]},
+      {cat:"目的", q:"福祉事務所は誰が設置することとされているか。", a:"都道府県及び市(特別区含む)は設置が義務付けられており、町村は任意設置とされている。", kw:["都道府県","市","義務","町村","任意"]},
+      {cat:"法的根拠", q:"福祉事務所の設置根拠となる法律は何か。", a:"社会福祉法(第14条)。", kw:["社会福祉法","14条"]},
+      {cat:"法的根拠", q:"福祉事務所が所管する「福祉六法」とは何か。", a:"生活保護法、児童福祉法、母子及び父子並びに寡婦福祉法、老人福祉法、身体障害者福祉法、知的障害者福祉法の6つの法律。", kw:["生活保護法","児童福祉法","老人福祉法","身体障害者福祉法","知的障害者福祉法","母子"]},
+      {cat:"利用者要件", q:"福祉事務所を利用する主な対象者は誰か。", a:"生活に困窮する者や、福祉六法に定める要保護・要支援状態にある者。", kw:["生活困窮","要保護"]},
+      {cat:"利用者要件", q:"福祉事務所の利用に一律の所得制限はあるか。", a:"一律の所得制限ではなく、生活保護など制度ごとに資産・収入調査(資力調査)に基づいて要件が判定される。", kw:["資力調査","制度ごと"]},
+      {cat:"利用するまでの流れ", q:"生活保護申請の一般的な流れはどうなっているか。", a:"相談→申請→資産・収入等の調査(訪問調査を含む)→保護の要否判定→決定・通知という流れで進む。", kw:["相談","申請","調査","決定"]},
+      {cat:"利用するまでの流れ", q:"福祉事務所への相談は誰が最初に対応するか。", a:"面接相談員(社会福祉主事)が相談を受け、必要に応じて担当ケースワーカーにつなぐ。", kw:["面接相談員","社会福祉主事"]},
+      {cat:"業務内容", q:"福祉事務所の現業員(ケースワーカー)の主な業務は何か。", a:"要保護者等への家庭訪問、面接、生活状況の把握、援助方針の策定・実施等。", kw:["家庭訪問","面接","援助方針"]},
+      {cat:"業務内容", q:"福祉事務所は生活保護以外にどのような業務を行うか。", a:"児童・母子・高齢者・障害者に関する福祉相談や、施設入所の措置に関する業務等を行う。", kw:["児童","母子","高齢者","障害者","措置"]},
+      {cat:"業務内容", q:"査察指導員の役割は何か。", a:"現業員(ケースワーカー)への指導・監督を行い、援助方針の適正性を確保する。", kw:["指導","監督","現業員"]},
+      {cat:"従事者", q:"福祉事務所に配置が義務付けられている専門職は何か。", a:"社会福祉主事。", kw:["社会福祉主事"]},
+      {cat:"従事者", q:"社会福祉主事はどのような役割を持つ職員か。", a:"現業員(ケースワーカー)や査察指導員として、福祉六法に基づく相談援助業務にあたる任用資格を持つ職員。", kw:["現業員","査察指導員","任用資格"]},
+      {cat:"課題", q:"福祉事務所の課題としてよく指摘される点は何か。", a:"ケースワーカー1人あたりの担当世帯数が多く、標準数を満たしていない自治体が多いこと。", kw:["担当世帯数","標準数","人員不足"]},
+      {cat:"課題", q:"福祉事務所職員の専門性に関する課題は何か。", a:"人事異動により社会福祉の専門知識・経験が蓄積されにくく、専門性の継続的な確保が難しいこと。", kw:["人事異動","専門性","継続"]}
+    ]
+  },
+  {
+    key: "jido",
+    name: "児童養護施設",
+    questions: [
+      {cat:"目的", q:"児童養護施設の目的は何か。", a:"保護者のない児童や虐待を受けた児童等を入所させて養護し、あわせて退所後の自立支援を行うこと。", kw:["保護者のない","虐待","養護","自立支援"]},
+      {cat:"目的", q:"児童養護施設は何を重視した支援を行うか。", a:"家庭的な養育環境の中で、児童の心身の健やかな成長と自立を支援すること。", kw:["家庭的","自立"]},
+      {cat:"法的根拠", q:"児童養護施設の設置根拠となる法律・条文は何か。", a:"児童福祉法第41条。", kw:["児童福祉法","41条"]},
+      {cat:"法的根拠", q:"児童養護施設への入所を決定する機関はどこか。", a:"児童相談所(都道府県知事等)が措置により入所を決定する。", kw:["児童相談所","措置"]},
+      {cat:"利用者要件", q:"児童養護施設の対象年齢はどう定められているか。", a:"原則1歳から18歳未満だが、必要な場合は満20歳まで、また自立支援のため措置延長される場合がある。", kw:["1歳","18歳未満","措置延長"]},
+      {cat:"利用者要件", q:"児童養護施設に入所する児童にはどのような背景が多いか。", a:"虐待を受けた児童や、保護者の疾病・死亡・経済的困窮などにより家庭での養育が困難な児童が多い。", kw:["虐待","家庭養育困難"]},
+      {cat:"利用するまでの流れ", q:"児童養護施設への入所までの一般的な流れはどうなっているか。", a:"児童相談所への相談・通告→調査・判定(児童福祉司等)→意見聴取→措置決定という流れで進む。", kw:["児童相談所","調査","判定","措置決定"]},
+      {cat:"利用するまでの流れ", q:"入所後、家庭復帰を目指す際に誰が調整を行うか。", a:"家庭支援専門相談員(ファミリーソーシャルワーカー)が児童相談所等と連携し家庭復帰や自立への調整を行う。", kw:["家庭支援専門相談員","家庭復帰"]},
+      {cat:"業務内容", q:"児童養護施設の日常的な業務内容は何か。", a:"食事・入浴・学習等の日常生活支援と生活指導。", kw:["日常生活支援","生活指導"]},
+      {cat:"業務内容", q:"児童養護施設で作成される個別の支援計画を何と呼ぶか。", a:"自立支援計画(自立支援計画書)。", kw:["自立支援計画"]},
+      {cat:"業務内容", q:"児童養護施設における心理的ケアはどのように行われるか。", a:"心理療法担当職員等による個別カウンセリングや心理的ケアを実施する。", kw:["心理療法担当職員","心理的ケア"]},
+      {cat:"従事者", q:"児童養護施設に配置される代表的な職種を2つ挙げよ。", a:"児童指導員と保育士。", kw:["児童指導員","保育士"]},
+      {cat:"従事者", q:"虐待を受けた児童への対応を専門的に担う職員は何か。", a:"個別対応職員。", kw:["個別対応職員"]},
+      {cat:"課題", q:"児童養護施設の人材面での課題は何か。", a:"職員の慢性的な人材不足と離職率の高さ、専門性のある人材確保の困難さ。", kw:["人材不足","離職率"]},
+      {cat:"課題", q:"児童養護施設退所者に関する課題は何か。", a:"退所後、頼れる家族がいないまま自立を求められるケースが多く、アフターケア体制が不十分であること。", kw:["退所後","アフターケア","自立"]}
+    ]
+  },
+  {
+    key: "b_gata",
+    name: "就労継続支援B型",
+    questions: [
+      {cat:"目的", q:"就労継続支援B型の目的は何か。", a:"一般就労が困難な障害者に対し、雇用契約を結ばない形で就労や生産活動の機会を提供し、工賃を支払うこと。", kw:["非雇用型","工賃","生産活動"]},
+      {cat:"目的", q:"就労継続支援B型はA型とどう違うか。", a:"A型は事業所と雇用契約を結ぶのに対し、B型は雇用契約を結ばず、より柔軟な形で働く場を提供する。", kw:["雇用契約","A型"]},
+      {cat:"法的根拠", q:"就労継続支援B型の法的根拠は何か。", a:"障害者総合支援法第5条に基づく障害福祉サービスの一つ。", kw:["障害者総合支援法","5条"]},
+      {cat:"法的根拠", q:"就労継続支援B型は何給付として位置づけられるか。", a:"障害者総合支援法に基づく訓練等給付(自立支援給付)の一種。", kw:["訓練等給付","自立支援給付"]},
+      {cat:"利用者要件", q:"就労継続支援B型の主な利用対象者は誰か。", a:"就労経験があるが年齢や体力面で一般就労が困難な者、就労移行支援等を利用したが雇用に結びつかなかった者など。", kw:["就労経験","一般就労困難"]},
+      {cat:"利用者要件", q:"就労継続支援B型の利用に年齢の上限はあるか。", a:"就労継続支援A型と異なり、原則として年齢の上限は設けられていない。", kw:["年齢","上限なし"]},
+      {cat:"利用するまでの流れ", q:"就労継続支援B型を利用するまでの一般的な流れはどうなっているか。", a:"相談支援専門員によるサービス等利用計画案の作成→市町村への申請・支給決定→事業所との契約という流れで進む。", kw:["相談支援専門員","支給決定","契約"]},
+      {cat:"利用するまでの流れ", q:"就労継続支援B型の利用に障害支援区分の認定は必要か。", a:"就労系サービスであるため、生活介護等と異なり障害支援区分の認定は原則不要である。", kw:["障害支援区分","不要"]},
+      {cat:"業務内容", q:"就労継続支援B型で提供される作業の例を挙げよ。", a:"軽作業、内職的作業、農作業、清掃、製菓・製パン等の生産活動。", kw:["軽作業","生産活動"]},
+      {cat:"業務内容", q:"就労継続支援B型事業所は利用者にどのような対価を支払うか。", a:"給与ではなく、生産活動の成果に応じた「工賃」を支払う。", kw:["工賃"]},
+      {cat:"業務内容", q:"就労継続支援B型で行われる支援の内容には何が含まれるか。", a:"生産活動の機会提供に加え、就労に必要な知識・能力向上のための訓練や相談支援を行う。", kw:["知識・能力向上","相談支援"]},
+      {cat:"従事者", q:"就労継続支援B型事業所に必置の管理職種は何か。", a:"サービス管理責任者。", kw:["サービス管理責任者"]},
+      {cat:"従事者", q:"就労継続支援B型で利用者の作業指導にあたる職員は何か。", a:"職業指導員及び生活支援員。", kw:["職業指導員","生活支援員"]},
+      {cat:"課題", q:"就労継続支援B型の工賃に関する課題は何か。", a:"全国的に工賃水準が低く、最低賃金と比べて大きな差があること。", kw:["工賃水準","低い"]},
+      {cat:"課題", q:"就労継続支援B型が抱える一般就労移行に関する課題は何か。", a:"一般就労への移行率が低く、B型に長期間とどまる利用者が多いこと。", kw:["一般就労","移行率"]}
+    ]
+  },
+  {
+    key: "seikatsu_kaigo",
+    name: "生活介護",
+    questions: [
+      {cat:"目的", q:"生活介護の目的は何か。", a:"常時介護を必要とする障害者に対し、昼間、入浴・排せつ・食事等の介護を行うとともに、創作的活動や生産活動の機会を提供すること。", kw:["常時介護","創作的活動","生産活動"]},
+      {cat:"目的", q:"生活介護は主にどのような時間帯にサービスを提供するか。", a:"主に昼間(日中)に施設で介護や活動の機会を提供する日中活動系サービスである。", kw:["昼間","日中活動"]},
+      {cat:"法的根拠", q:"生活介護の法的根拠は何か。", a:"障害者総合支援法第5条に基づく介護給付の一つ。", kw:["障害者総合支援法","介護給付"]},
+      {cat:"法的根拠", q:"生活介護は障害者総合支援法上、何系のサービスに分類されるか。", a:"日中活動系(介護給付)サービスに分類される。", kw:["日中活動系","介護給付"]},
+      {cat:"利用者要件", q:"生活介護の利用に必要な障害支援区分の目安は何か。", a:"原則として障害支援区分3以上(施設入所支援を併用する場合は区分4以上)が必要である。", kw:["障害支援区分3以上"]},
+      {cat:"利用者要件", q:"50歳以上の場合、生活介護の利用要件はどう変わるか。", a:"50歳以上は障害支援区分2以上(施設入所併用の場合は区分3以上)に要件が緩和される。", kw:["50歳以上","区分2以上"]},
+      {cat:"利用するまでの流れ", q:"生活介護を利用するまでの流れはどうなっているか。", a:"市町村へ申請→障害支援区分の認定調査→サービス等利用計画案の作成→支給決定→事業所と契約という流れで進む。", kw:["障害支援区分認定","支給決定"]},
+      {cat:"利用するまでの流れ", q:"生活介護の支給決定を行うのはどこか。", a:"市町村が障害支援区分等をもとに支給決定を行う。", kw:["市町村","支給決定"]},
+      {cat:"業務内容", q:"生活介護における介護面の業務内容は何か。", a:"入浴・排せつ・食事等の介護及び日常生活上の支援。", kw:["入浴","排せつ","食事"]},
+      {cat:"業務内容", q:"生活介護における活動面の業務内容は何か。", a:"創作的活動や生産活動の機会の提供、及びそれに伴う支援。", kw:["創作的活動","生産活動"]},
+      {cat:"業務内容", q:"生活介護施設で行われる健康管理に関する業務は何か。", a:"看護職員等による健康状態の把握や医療的ケアの提供。", kw:["健康管理","医療的ケア"]},
+      {cat:"従事者", q:"生活介護事業所に必置とされる管理職種は何か。", a:"サービス管理責任者。", kw:["サービス管理責任者"]},
+      {cat:"従事者", q:"生活介護で介護等を直接担う職員は主に何か。", a:"生活支援員(看護職員や理学療法士等が配置される場合もある)。", kw:["生活支援員"]},
+      {cat:"課題", q:"生活介護の利用者に関する近年の課題は何か。", a:"利用者の高齢化・重度化が進み、より専門的なケアが求められていること。", kw:["高齢化","重度化"]},
+      {cat:"課題", q:"生活介護事業所の人材面の課題は何か。", a:"医療的ケアに対応できる看護職員等の確保を含め、慢性的な人材不足があること。", kw:["人材不足","医療的ケア"]}
+    ]
+  },
+  {
+    key: "iko_shien",
+    name: "就労移行支援",
+    questions: [
+      {cat:"目的", q:"就労移行支援の目的は何か。", a:"一般企業等への就労を希望する障害者に対し、就労に必要な知識・能力の向上のための訓練を一定期間行うこと。", kw:["一般就労","知識・能力向上","訓練"]},
+      {cat:"目的", q:"就労移行支援はどのような支援まで含むか。", a:"職場実習や求職活動の支援に加え、就職後の職場定着に向けた支援まで含む。", kw:["職場実習","職場定着"]},
+      {cat:"法的根拠", q:"就労移行支援の法的根拠は何か。", a:"障害者総合支援法第5条に基づく訓練等給付の一つ。", kw:["障害者総合支援法","訓練等給付"]},
+      {cat:"法的根拠", q:"就労移行支援は障害者総合支援法上、何系のサービスに位置づけられるか。", a:"訓練等給付(自立支援給付)の日中活動系サービスに位置づけられる。", kw:["訓練等給付","日中活動系"]},
+      {cat:"利用者要件", q:"就労移行支援の対象年齢はどう定められているか。", a:"原則18歳以上65歳未満だが、一定の要件を満たせば65歳以上でも利用できる場合がある。", kw:["18歳以上65歳未満"]},
+      {cat:"利用者要件", q:"就労移行支援の標準的な利用期間はどれくらいか。", a:"原則として最大2年間である。", kw:["2年間","利用期間"]},
+      {cat:"利用するまでの流れ", q:"就労移行支援を利用するまでの流れはどうなっているか。", a:"相談支援専門員によるサービス等利用計画案作成→市町村への申請・支給決定→事業所との契約→訓練開始という流れで進む。", kw:["サービス等利用計画","支給決定","契約"]},
+      {cat:"利用するまでの流れ", q:"就労移行支援終了後、就職した利用者への支援はどうなるか。", a:"就職後、原則6か月間の職場定着支援が行われる。", kw:["職場定着支援","6か月"]},
+      {cat:"業務内容", q:"就労移行支援における訓練内容の例を挙げよ。", a:"ビジネスマナー、パソコンスキル、体力づくり等の職業訓練。", kw:["職業訓練","ビジネスマナー"]},
+      {cat:"業務内容", q:"就労移行支援における就職活動の支援内容は何か。", a:"履歴書の作成指導、面接練習、企業とのマッチング等の支援。", kw:["履歴書","面接練習"]},
+      {cat:"業務内容", q:"就労移行支援における職場実習の役割は何か。", a:"実際の職場で働く経験を通じ、適性の把握や就労イメージの形成を図る。", kw:["職場実習","適性把握"]},
+      {cat:"従事者", q:"就労移行支援事業所に必置の管理職種は何か。", a:"サービス管理責任者。", kw:["サービス管理責任者"]},
+      {cat:"従事者", q:"就労移行支援で就職活動や定着支援を専門に担う職員は何か。", a:"就労支援員。", kw:["就労支援員"]},
+      {cat:"課題", q:"就労移行支援の利用期間に関する課題は何か。", a:"原則2年間という利用期間の制約の中で、就職に至らない利用者がいること。", kw:["利用期間","就職に至らない"]},
+      {cat:"課題", q:"就労移行支援終了後の定着支援に関する課題は何か。", a:"職場定着支援が原則6か月と限られており、その後の長期的なフォローが難しいこと。", kw:["定着支援","期間限定"]}
+    ]
+  },
+  {
+    key: "day_service",
+    name: "デイサービスセンター",
+    questions: [
+      {cat:"目的", q:"デイサービス(通所介護)の目的は何か。", a:"要介護者が可能な限り自宅で自立した日常生活を送れるよう、日帰りで介護や機能訓練等を提供すること。", kw:["自立した生活","日帰り","機能訓練"]},
+      {cat:"目的", q:"デイサービスは家族に対してどのような役割も果たすか。", a:"家族の介護負担の軽減(レスパイトケア)という役割も担う。", kw:["介護負担軽減","レスパイト"]},
+      {cat:"法的根拠", q:"デイサービス(通所介護)の法的根拠は何か。", a:"介護保険法に基づく居宅サービスの一つ。", kw:["介護保険法","居宅サービス"]},
+      {cat:"法的根拠", q:"地域密着型の小規模なデイサービスは何と呼ばれるか。", a:"地域密着型通所介護。", kw:["地域密着型通所介護"]},
+      {cat:"利用者要件", q:"デイサービスを利用できるのはどのような人か。", a:"要介護1〜5と認定された者(要支援者は介護予防・日常生活支援総合事業の対象となる)。", kw:["要介護1〜5","認定"]},
+      {cat:"利用者要件", q:"要支援者はデイサービスを利用できないのか。", a:"要支援者は介護保険の通所介護ではなく、市町村が実施する介護予防・日常生活支援総合事業の中で類似のサービスを利用する。", kw:["要支援","総合事業"]},
+      {cat:"利用するまでの流れ", q:"デイサービスを利用するまでの一般的な流れはどうなっているか。", a:"要介護認定の申請→認定調査・審査→要介護認定→ケアマネジャーによるケアプラン作成→事業所と契約という流れで進む。", kw:["要介護認定","ケアプラン","契約"]},
+      {cat:"利用するまでの流れ", q:"デイサービス利用の際にケアプランを作成するのは誰か。", a:"介護支援専門員(ケアマネジャー)。", kw:["介護支援専門員","ケアマネジャー"]},
+      {cat:"業務内容", q:"デイサービスにおける介護面の業務内容は何か。", a:"入浴介助、排せつ介助、食事介助等の日常生活上の介護。", kw:["入浴介助","食事介助"]},
+      {cat:"業務内容", q:"デイサービスにおける機能訓練の業務内容は何か。", a:"身体機能の維持・向上を図るための機能訓練(リハビリ的活動)の提供。", kw:["機能訓練"]},
+      {cat:"業務内容", q:"デイサービスで行われる送迎業務とは何か。", a:"利用者の自宅と事業所間の送迎を車両等で行う業務。", kw:["送迎"]},
+      {cat:"従事者", q:"デイサービスに配置される相談援助の専門職は何か。", a:"生活相談員。", kw:["生活相談員"]},
+      {cat:"従事者", q:"デイサービスで機能訓練を担当する職種は何か。", a:"機能訓練指導員(理学療法士・作業療法士・看護師等が兼ねる場合が多い)。", kw:["機能訓練指導員"]},
+      {cat:"課題", q:"デイサービスの人材面の課題は何か。", a:"介護職員の慢性的な人材不足と、送迎・入浴介助等の業務負担の大きさ。", kw:["人材不足","業務負担"]},
+      {cat:"課題", q:"デイサービスにおける認知症利用者への対応の課題は何か。", a:"認知症の症状が多様な利用者への個別対応や、専門的なケアの確保が難しいこと。", kw:["認知症","個別対応"]}
+    ]
+  },
+  {
+    key: "jido_hattatsu",
+    name: "児童発達支援センター",
+    questions: [
+      {cat:"目的", q:"児童発達支援センターの目的は何か。", a:"通所により障害のある子どもに対し、日常生活の基本的動作の指導や集団生活への適応訓練等の発達支援を行うとともに、家族支援や地域の障害児支援機関への専門的支援など、地域の中核的役割を担うこと。", kw:["発達支援","家族支援","地域の中核"]},
+      {cat:"目的", q:"令和6年度(2024年度)の制度改正で児童発達支援センターの類型はどう変わったか。", a:"それまで分かれていた「福祉型」と「医療型」の類型が一元化され、地域の障害児支援の中核として多様な障害児を受け入れる体制整備が進められることとなった。", kw:["福祉型","医療型","一元化"]},
+      {cat:"法的根拠", q:"児童発達支援センターの設置根拠となる法律・条文は何か。", a:"児童福祉法第43条。", kw:["児童福祉法","43条"]},
+      {cat:"法的根拠", q:"児童発達支援(通所支援)そのものはどの条文に規定されているか。", a:"児童福祉法第6条の2の2に、障害児通所支援の一つとして児童発達支援の内容が規定されている。", kw:["児童福祉法","6条の2の2"]},
+      {cat:"利用者要件", q:"児童発達支援センターの主な利用対象者は誰か。", a:"心身の発達に支援を必要とする未就学の障害児(乳幼児期の障害児)を主な対象とする。", kw:["未就学","障害児"]},
+      {cat:"利用者要件", q:"児童発達支援センターの利用にあたり、障害者手帳の所持は必須か。", a:"手帳の所持は必須ではなく、医師の診断書や意見書等により支援の必要性が認められれば利用できる。", kw:["手帳","意見書"]},
+      {cat:"利用するまでの流れ", q:"児童発達支援センターを利用するまでの一般的な流れはどうなっているか。", a:"相談→障害児支援利用計画案の作成→市町村への申請→通所受給者証の交付→事業所との契約という流れで進む。", kw:["相談","通所受給者証","契約"]},
+      {cat:"利用するまでの流れ", q:"児童発達支援センター利用の支給決定を行うのはどこか。", a:"市町村が申請に基づき通所給付費の支給決定(通所受給者証の交付)を行う。", kw:["市町村","支給決定"]},
+      {cat:"業務内容", q:"児童発達支援センターにおける「発達支援」の内容は何か。", a:"日常生活における基本的動作の指導、知識技能の付与、集団生活への適応のための訓練等。", kw:["基本的動作","集団生活適応"]},
+      {cat:"業務内容", q:"児童発達支援センターが行う「家族支援」とは何か。", a:"保護者への相談支援や子どもへの関わり方の助言、ペアレントトレーニング等、家族全体を支える支援。", kw:["保護者相談","家族支援"]},
+      {cat:"業務内容", q:"児童発達支援センターが担う「地域支援」の機能とは何か。", a:"保育所等訪問支援や、地域の保育所・学校等の障害児支援機関への専門的助言・バックアップを行う中核的機能。", kw:["保育所等訪問支援","地域の中核"]},
+      {cat:"従事者", q:"児童発達支援センターに配置される代表的な職種を2つ挙げよ。", a:"児童指導員と保育士。", kw:["児童指導員","保育士"]},
+      {cat:"従事者", q:"児童発達支援センターで機能訓練を担当する専門職にはどのような職種があるか。", a:"理学療法士、作業療法士、言語聴覚士等の機能訓練担当職員。", kw:["理学療法士","作業療法士","言語聴覚士"]},
+      {cat:"課題", q:"児童発達支援センターの設置状況に関する課題は何か。", a:"市町村・地域によって設置数や専門職の配置状況に差があり、地域格差が生じていること。", kw:["地域格差","設置数"]},
+      {cat:"課題", q:"児童発達支援センターの人材面の課題は何か。", a:"言語聴覚士等の専門職や医療的ケアに対応できる看護師等の確保が難しく、人材不足が課題となっていること。", kw:["専門職確保","人材不足"]}
+    ]
+  }
+];
+
+/* ===================== 状態 ===================== */
+let state = {
+  currentFacilityKey: null,
+  progress: {} // key -> {index, score, answered:[], done:false}
+};
+
+FACILITIES.forEach(f=>{
+  state.progress[f.key] = {index:0, score:0, done:false, lastResult:null};
+});
+
+/* ===================== 判定ロジック ===================== */
+function judge(userAnswer, kwList){
+  const a = (userAnswer||"").trim();
+  if(!a) return false;
+  let hit = 0;
+  kwList.forEach(k=>{
+    if(a.includes(k)) hit++;
+  });
+  const need = Math.max(1, Math.ceil(kwList.length/2));
+  return hit >= need;
+}
+
+/* ===================== 画面描画 ===================== */
+const app = document.getElementById("app");
+
+function render(){
+  app.innerHTML = "";
+  renderMain();
+}
+
+function renderMain(){
+  const wrap = document.createElement("div");
+
+  const header = document.createElement("header");
+  header.innerHTML = `<h1>施設種別確認クイズ</h1>`;
+  wrap.appendChild(header);
+
+  const tabs = document.createElement("div");
+  tabs.className = "tabs";
+  FACILITIES.forEach(f=>{
+    const b = document.createElement("button");
+    b.className = "tab-btn" + (state.currentFacilityKey === f.key ? " active" : "");
+    b.textContent = f.name;
+    b.addEventListener("click", ()=>{
+      state.currentFacilityKey = f.key;
+      render();
+    });
+    tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs);
+
+  const main = document.createElement("main");
+  wrap.appendChild(main);
+  app.appendChild(wrap);
+
+  if(!state.currentFacilityKey){
+    renderFacilitySelect(main);
+  } else {
+    const fac = FACILITIES.find(f=>f.key === state.currentFacilityKey);
+    const p = state.progress[fac.key];
+    if(p.done){
+      renderComplete(main, fac);
+    } else {
+      renderQuestion(main, fac);
+    }
+  }
+}
+
+function renderFacilitySelect(main){
+  const card = document.createElement("div");
+  card.className = "facility-select";
+  card.innerHTML = `<h2>施設を選んでください</h2>`;
+  const grid = document.createElement("div");
+  grid.className = "fac-grid";
+  FACILITIES.forEach(f=>{
+    const p = state.progress[f.key];
+    const div = document.createElement("div");
+    div.className = "fac-card";
+    const status = p.done ? `完了（${p.score}/15）` : (p.index>0 ? `途中（${p.index}/15）` : "未着手");
+    div.innerHTML = `${f.name}<span class="sub">${status}</span>`;
+    div.addEventListener("click", ()=>{
+      state.currentFacilityKey = f.key;
+      render();
+    });
+    grid.appendChild(div);
+  });
+  card.appendChild(grid);
+  main.appendChild(card);
+}
+
+function renderQuestion(main, fac){
+  const p = state.progress[fac.key];
+  const qData = fac.questions[p.index];
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const progressRow = document.createElement("div");
+  progressRow.className = "progress-row";
+  progressRow.innerHTML = `<span>${fac.name}</span><span>第${p.index+1}問 / 15</span>`;
+  card.appendChild(progressRow);
+
+  const bar = document.createElement("div");
+  bar.className = "progress-bar";
+  bar.innerHTML = `<div class="progress-bar-inner" style="width:${(p.index/15)*100}%"></div>`;
+  card.appendChild(bar);
+
+  const badge = document.createElement("div");
+  badge.className = "category-badge";
+  badge.textContent = qData.cat;
+  card.appendChild(badge);
+
+  const qText = document.createElement("div");
+  qText.className = "question-text";
+  qText.textContent = qData.q;
+  card.appendChild(qText);
+
+  if(!p.lastResult || p.lastResult.index !== p.index){
+    const ta = document.createElement("textarea");
+    ta.placeholder = "ここに解答を入力してください";
+    ta.id = "answerArea";
+    card.appendChild(ta);
+
+    const btn = document.createElement("button");
+    btn.className = "primary-btn";
+    btn.textContent = "答え合わせ";
+    btn.addEventListener("click", ()=>{
+      const val = ta.value;
+      const correct = judge(val, qData.kw);
+      p.lastResult = {index:p.index, correct, userAnswer: val};
+      if(correct) p.score++;
+      render();
+    });
+    card.appendChild(btn);
+  } else {
+    const r = p.lastResult;
+    const rBox = document.createElement("div");
+    rBox.className = "result-box " + (r.correct ? "ok" : "ng");
+    rBox.innerHTML = `
+      <div class="result-label ${r.correct ? "ok":"ng"}">${r.correct ? "正解" : "不正解"}</div>
+      <div class="answer-title">あなたの解答</div>
+      <div>${escapeHtml(r.userAnswer || "（未入力）")}</div>
+      <div class="answer-title">模範解答</div>
+      <div>${escapeHtml(qData.a)}</div>
+    `;
+    card.appendChild(rBox);
+
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "primary-btn";
+    nextBtn.textContent = (p.index < 14) ? "次の問題へ" : "結果を見る";
+    nextBtn.addEventListener("click", ()=>{
+      if(p.index < 14){
+        p.index++;
+        p.lastResult = null;
+        render();
+      } else {
+        p.done = true;
+        render();
+      }
+    });
+    card.appendChild(nextBtn);
+  }
+
+  main.appendChild(card);
+}
+
+function renderComplete(main, fac){
+  const p = state.progress[fac.key];
+  const card = document.createElement("div");
+  card.className = "card complete-screen";
+  card.innerHTML = `
+    <div>${fac.name}　15問終了</div>
+    <div class="score-big">${p.score} / 15</div>
+    <div class="score-sub">正答数</div>
+  `;
+
+  const retryBtn = document.createElement("button");
+  retryBtn.className = "secondary-btn";
+  retryBtn.textContent = "この施設をもう一度解く";
+  retryBtn.addEventListener("click", ()=>{
+    state.progress[fac.key] = {index:0, score:0, done:false, lastResult:null};
+    render();
+  });
+  card.appendChild(retryBtn);
+
+  const backBtn = document.createElement("button");
+  backBtn.className = "secondary-btn";
+  backBtn.textContent = "施設一覧に戻る";
+  backBtn.addEventListener("click", ()=>{
+    state.currentFacilityKey = null;
+    render();
+  });
+  card.appendChild(backBtn);
+
+  main.appendChild(card);
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#39;");
+}
+
+render();
+</script>
+</body>
+</html>
