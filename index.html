@@ -51,29 +51,6 @@
     opacity:.85;
     margin-top:4px;
   }
-  .tabs{
-    display:flex;
-    overflow-x:auto;
-    background:var(--main-dark);
-    -webkit-overflow-scrolling:touch;
-  }
-  .tabs::-webkit-scrollbar{display:none;}
-  .tab-btn{
-    flex:0 0 auto;
-    padding:10px 12px;
-    font-size:12.5px;
-    color:#dfeceb;
-    background:transparent;
-    border:none;
-    border-bottom:3px solid transparent;
-    white-space:nowrap;
-    cursor:pointer;
-  }
-  .tab-btn.active{
-    color:#fff;
-    border-bottom:3px solid var(--accent);
-    font-weight:700;
-  }
   main{
     flex:1;
     padding:18px 16px 40px;
@@ -137,6 +114,19 @@
     font-size:14px;
     font-weight:700;
     cursor:pointer;
+  }
+  .btn-row{
+    display:flex;
+    gap:10px;
+  }
+  .btn-row .secondary-btn{
+    width:auto;
+    flex:1 1 0;
+    min-width:0;
+  }
+  .secondary-btn:disabled{
+    opacity:.4;
+    cursor:default;
   }
   .progress-row{
     display:flex;
@@ -407,18 +397,74 @@ const FACILITIES = [
       {cat:"課題", q:"デイサービスの人材面の課題は何か。", a:"介護職員の慢性的な人材不足と、送迎・入浴介助等の業務負担の大きさ。", kw:["人材不足","業務負担"]},
       {cat:"課題", q:"デイサービスにおける認知症利用者への対応の課題は何か。", a:"認知症の症状が多様な利用者への個別対応や、専門的なケアの確保が難しいこと。", kw:["認知症","個別対応"]}
     ]
+  },
+  {
+    key: "shuro_sentaku",
+    name: "就労選択支援",
+    questions: [
+      {cat:"目的", q:"就労選択支援の目的は何か。", a:"障害者本人が自分に合った働き方や就労先を主体的に選べるよう、就労アセスメントを通じて本人の希望・能力・適性を整理し、選択に必要な情報提供や支援を行うこと。", kw:["就労アセスメント","本人の選択","適性"]},
+      {cat:"目的", q:"就労選択支援が創設された背景は何か。", a:"障害者の働くニーズが多様化する中、就労系サービスの利用開始前に本人の希望や能力・適性を整理し、適切なサービスや就労先の選択につなげる仕組みが必要とされたため。", kw:["多様化","利用前","アセスメント"]},
+      {cat:"法的根拠", q:"就労選択支援の根拠法は何か。また、いつ施行されたか。", a:"障害者総合支援法。令和4年の同法改正で創設され、令和7年(2025年)10月に施行された。", kw:["障害者総合支援法","令和7年","創設"]},
+      {cat:"法的根拠", q:"就労選択支援は障害者総合支援法上、どの給付に位置づけられるか。", a:"訓練等給付(自立支援給付)の一つ。", kw:["訓練等給付","自立支援給付"]},
+      {cat:"利用者要件", q:"就労選択支援の主な対象者は誰か。", a:"就労継続支援A型・B型や就労移行支援等の利用を検討している障害者、すでに就労していて就労の継続に課題が生じた者など、就労に関する選択を必要とする障害者。", kw:["就労継続支援","就労移行支援","希望"]},
+      {cat:"利用者要件", q:"就労継続支援A型・B型を新たに利用する場合、就労選択支援はどのように位置づけられているか。", a:"利用前に就労選択支援でアセスメントを受けることが原則とされている。ただし、対象者や開始時期には経過措置・例外があるため、最新の国の通知で確認が必要。", kw:["原則","アセスメント","利用前"]},
+      {cat:"利用するまでの流れ", q:"就労選択支援を利用するまでの一般的な流れはどうなっているか。また、利用期間はどの程度か。", a:"相談→市町村への申請・支給決定→事業所との契約→利用開始という流れで進む。利用期間は原則1か月。", kw:["申請","支給決定","契約"]},
+      {cat:"利用するまでの流れ", q:"就労選択支援の利用後は、どのような流れで次の進路が決まるか。", a:"アセスメント結果をもとに、本人・関係機関(ハローワーク、市町村、障害者就業・生活支援センター等)による多機関連携会議を行い、就労先や就労系サービスの選択を支援する。その後、ハローワークの職業指導等を経て進路へ進む。", kw:["多機関連携会議","ハローワーク"]},
+      {cat:"業務内容", q:"就労選択支援における「就労アセスメント」とは何か。", a:"作業場面等を活用して、本人の就労能力や適性、必要な配慮、支援課題等を把握すること。", kw:["作業","アセスメント","適性"]},
+      {cat:"業務内容", q:"就労選択支援では、アセスメント結果を踏まえてどのような支援を行うか。", a:"本人の希望、就労能力・適性、必要な配慮を整理し、本人の希望に沿った働き方や就労先を選べるよう情報提供や助言を行う。", kw:["整理","情報提供"]},
+      {cat:"業務内容", q:"就労選択支援事業所は、アセスメント結果をどのように活用するか。", a:"本人のほか、ハローワークや相談支援事業者等の関係機関に提供し、その後の就労支援につなぐ。", kw:["ハローワーク","相談支援","関係機関"]},
+      {cat:"従事者", q:"就労選択支援事業所で支援を担う専門職は何か。", a:"就労選択支援員。", kw:["就労選択支援員"]},
+      {cat:"従事者", q:"就労選択支援員として従事するために求められる要件は何か。", a:"所定の養成研修(就労選択支援員養成研修)を修了していること。", kw:["養成研修"]},
+      {cat:"課題", q:"就労選択支援の実施体制に関する課題は何か。", a:"制度開始から間もないため事業所数が十分でなく地域差が生じうること、また就労アセスメントの質の確保・標準化が難しいこと。", kw:["事業所数","地域差","質"]},
+      {cat:"課題", q:"就労選択支援において、本人の選択を尊重する上での課題は何か。", a:"特定のサービスへの誘導とならないよう中立性を確保し、本人の意向を尊重した選択を支えること、また他の就労系サービスや関係機関との連携を十分に図ること。", kw:["中立","本人の意向","連携"]}
+    ]
+  },
+  {
+    key: "chiiki_hokatsu",
+    name: "地域包括支援センター",
+    questions: [
+      {cat:"目的", q:"地域包括支援センターの目的は何か。", a:"地域住民の心身の健康の保持及び生活の安定のために必要な援助を行い、保健医療の向上及び福祉の増進を包括的に支援すること。", kw:["包括的","保健医療","福祉の増進"]},
+      {cat:"目的", q:"地域包括支援センターは地域包括ケアシステムの中でどのような位置づけか。", a:"地域包括ケアシステムの中核的な機関として、医療・介護・予防・住まい・生活支援を地域でつなぐ役割を担う。", kw:["地域包括ケアシステム","中核"]},
+      {cat:"法的根拠", q:"地域包括支援センターの根拠となる法律・条文は何か。", a:"介護保険法第115条の46。", kw:["介護保険法","115条の46"]},
+      {cat:"法的根拠", q:"地域包括支援センターの設置主体は誰か。", a:"市町村が設置主体であり、包括的支援事業の実施を社会福祉法人や医療法人等に委託して設置することもできる。", kw:["市町村","委託"]},
+      {cat:"利用者要件", q:"地域包括支援センターの主な対象者は誰か。", a:"担当圏域に住む高齢者(原則65歳以上)とその家族、地域住民、関係機関等。", kw:["高齢者","65歳以上","家族"]},
+      {cat:"利用者要件", q:"地域包括支援センターを利用するのに要介護認定は必要か。", a:"必要ない。要介護認定を受けていなくても相談でき、相談は原則無料である。", kw:["不要","必要ない","認定"]},
+      {cat:"利用するまでの流れ", q:"地域包括支援センターへの相談から支援までの一般的な流れはどうなっているか。", a:"来所・電話・訪問等で相談→状況の把握(アセスメント)→必要に応じて介護保険申請の支援や関係機関・サービスへの連絡調整→継続的な見守りと支援という流れで進む。", kw:["相談","アセスメント","連絡調整"]},
+      {cat:"利用するまでの流れ", q:"要支援1・2の認定を受けた人は、地域包括支援センターとどのように関わるか。", a:"要支援者の介護予防ケアプラン(介護予防サービス計画)の作成を、指定介護予防支援として地域包括支援センターが担当する(居宅介護支援事業所に委託される場合もある)。", kw:["要支援","介護予防ケアプラン"]},
+      {cat:"業務内容", q:"包括的支援事業に含まれる主な業務を挙げよ。", a:"総合相談支援業務、権利擁護業務、包括的・継続的ケアマネジメント支援業務、介護予防ケアマネジメント(第1号介護予防支援事業)。", kw:["総合相談","権利擁護","包括的・継続的ケアマネジメント","介護予防ケアマネジメント"]},
+      {cat:"業務内容", q:"権利擁護業務の具体例を挙げよ。", a:"成年後見制度の活用支援、高齢者虐待の防止・早期発見と対応、消費者被害の防止等。", kw:["成年後見","虐待","消費者被害"]},
+      {cat:"業務内容", q:"包括的・継続的ケアマネジメント支援業務の内容は何か。", a:"地域のケアマネジャーへの支援(困難事例への助言、ネットワークづくり)や、地域ケア会議の開催等を通じて、地域の支援体制を整える業務。", kw:["ケアマネジャー","地域ケア会議"]},
+      {cat:"従事者", q:"地域包括支援センターに配置される3職種は何か。", a:"保健師(又は経験のある看護師)、社会福祉士、主任介護支援専門員。", kw:["保健師","社会福祉士","主任介護支援専門員"]},
+      {cat:"従事者", q:"3職種それぞれが中心的に担う業務は何か。", a:"保健師は介護予防ケアマネジメント、社会福祉士は総合相談支援・権利擁護、主任介護支援専門員は包括的・継続的ケアマネジメント支援を主に担い、チームで対応する。", kw:["介護予防","権利擁護","ケアマネジメント支援"]},
+      {cat:"課題", q:"地域包括支援センターの運営面の課題は何か。", a:"高齢者の増加や業務の多様化により業務量が増大し、人員不足や職員の負担が大きくなっていること。", kw:["業務量","人員不足"]},
+      {cat:"課題", q:"地域包括支援センターが対応を求められている複合的な課題の例を挙げよ。", a:"8050問題、ダブルケア、ヤングケアラー、認知症高齢者の増加など、高齢分野だけで完結しない複合的な課題への対応と、重層的支援体制整備事業等との連携。", kw:["8050","複合","重層的支援"]}
+    ]
   }
 ];
 
 /* ===================== 状態 ===================== */
+const TOTAL = 15;
+
+function newProgress(){
+  return {
+    index: 0,
+    results: Array(TOTAL).fill(null), // 答え合わせ済みの結果 {correct, userAnswer}
+    drafts: Array(TOTAL).fill(""),    // 答え合わせ前の入力途中の内容
+    done: false
+  };
+}
+
 let state = {
   currentFacilityKey: null,
-  progress: {} // key -> {index, score, answered:[], done:false}
+  progress: {}
 };
 
 FACILITIES.forEach(f=>{
-  state.progress[f.key] = {index:0, score:0, done:false, lastResult:null};
+  state.progress[f.key] = newProgress();
 });
+
+function scoreOf(p){ return p.results.filter(r=>r && r.correct).length; }
+function answeredOf(p){ return p.results.filter(r=>r).length; }
 
 /* ===================== 判定ロジック ===================== */
 function judge(userAnswer, kwList){
@@ -438,6 +484,47 @@ const app = document.getElementById("app");
 function render(){
   app.innerHTML = "";
   renderMain();
+  if(window.scrollTo) window.scrollTo(0,0);
+}
+
+function makeBtn(label, className, enabled, onClick){
+  const b = document.createElement("button");
+  b.className = className;
+  b.textContent = label;
+  b.disabled = !enabled;
+  if(enabled) b.addEventListener("click", onClick);
+  return b;
+}
+
+// 「前の問題」「次の問題」を横に並べ、その下に「施設一覧に戻る」を置く
+function appendQuizControls(card, p){
+  const row = document.createElement("div");
+  row.className = "btn-row";
+
+  // 前の問題：1問目より後、または結果画面から15問目へ戻れる
+  const canPrev = p.done || p.index > 0;
+  row.appendChild(makeBtn("前の問題", "secondary-btn", canPrev, ()=>{
+    if(p.done){
+      p.done = false;
+      p.index = TOTAL - 1;
+    } else {
+      p.index--;
+    }
+    render();
+  }));
+
+  // 次の問題：今の問題の答え合わせが済んでいる場合のみ（最終問題は「結果を見る」ボタン）
+  const canNext = !p.done && p.index < TOTAL - 1 && !!p.results[p.index];
+  row.appendChild(makeBtn("次の問題", "secondary-btn", canNext, ()=>{
+    p.index++;
+    render();
+  }));
+  card.appendChild(row);
+
+  card.appendChild(makeBtn("施設一覧に戻る", "secondary-btn", true, ()=>{
+    state.currentFacilityKey = null;
+    render();
+  }));
 }
 
 function renderMain(){
@@ -447,34 +534,20 @@ function renderMain(){
   header.innerHTML = `<h1>施設種別確認クイズ</h1>`;
   wrap.appendChild(header);
 
-  const tabs = document.createElement("div");
-  tabs.className = "tabs";
-  FACILITIES.forEach(f=>{
-    const b = document.createElement("button");
-    b.className = "tab-btn" + (state.currentFacilityKey === f.key ? " active" : "");
-    b.textContent = f.name;
-    b.addEventListener("click", ()=>{
-      state.currentFacilityKey = f.key;
-      render();
-    });
-    tabs.appendChild(b);
-  });
-  wrap.appendChild(tabs);
-
   const main = document.createElement("main");
   wrap.appendChild(main);
   app.appendChild(wrap);
 
-  if(!state.currentFacilityKey){
+  const fac = state.currentFacilityKey
+    ? FACILITIES.find(f=>f.key === state.currentFacilityKey)
+    : null;
+
+  if(!fac){
     renderFacilitySelect(main);
+  } else if(state.progress[fac.key].done){
+    renderComplete(main, fac);
   } else {
-    const fac = FACILITIES.find(f=>f.key === state.currentFacilityKey);
-    const p = state.progress[fac.key];
-    if(p.done){
-      renderComplete(main, fac);
-    } else {
-      renderQuestion(main, fac);
-    }
+    renderQuestion(main, fac);
   }
 }
 
@@ -486,9 +559,12 @@ function renderFacilitySelect(main){
   grid.className = "fac-grid";
   FACILITIES.forEach(f=>{
     const p = state.progress[f.key];
+    const answered = answeredOf(p);
     const div = document.createElement("div");
     div.className = "fac-card";
-    const status = p.done ? `完了（${p.score}/15）` : (p.index>0 ? `途中（${p.index}/15）` : "未着手");
+    const status = p.done
+      ? `完了（${scoreOf(p)}/${TOTAL}）`
+      : (answered > 0 ? `途中（${answered}/${TOTAL}）` : "未着手");
     div.innerHTML = `${f.name}<span class="sub">${status}</span>`;
     div.addEventListener("click", ()=>{
       state.currentFacilityKey = f.key;
@@ -502,19 +578,21 @@ function renderFacilitySelect(main){
 
 function renderQuestion(main, fac){
   const p = state.progress[fac.key];
-  const qData = fac.questions[p.index];
+  const i = p.index;
+  const qData = fac.questions[i];
+  const r = p.results[i];
 
   const card = document.createElement("div");
   card.className = "card";
 
   const progressRow = document.createElement("div");
   progressRow.className = "progress-row";
-  progressRow.innerHTML = `<span>${fac.name}</span><span>第${p.index+1}問 / 15</span>`;
+  progressRow.innerHTML = `<span>${fac.name}</span><span>第${i+1}問 / ${TOTAL}</span>`;
   card.appendChild(progressRow);
 
   const bar = document.createElement("div");
   bar.className = "progress-bar";
-  bar.innerHTML = `<div class="progress-bar-inner" style="width:${(p.index/15)*100}%"></div>`;
+  bar.innerHTML = `<div class="progress-bar-inner" style="width:${(answeredOf(p)/TOTAL)*100}%"></div>`;
   card.appendChild(bar);
 
   const badge = document.createElement("div");
@@ -527,10 +605,12 @@ function renderQuestion(main, fac){
   qText.textContent = qData.q;
   card.appendChild(qText);
 
-  if(!p.lastResult || p.lastResult.index !== p.index){
+  if(!r){
     const ta = document.createElement("textarea");
     ta.placeholder = "ここに解答を入力してください";
     ta.id = "answerArea";
+    ta.value = p.drafts[i] || "";
+    ta.addEventListener("input", ()=>{ p.drafts[i] = ta.value; });
     card.appendChild(ta);
 
     const btn = document.createElement("button");
@@ -538,14 +618,11 @@ function renderQuestion(main, fac){
     btn.textContent = "答え合わせ";
     btn.addEventListener("click", ()=>{
       const val = ta.value;
-      const correct = judge(val, qData.kw);
-      p.lastResult = {index:p.index, correct, userAnswer: val};
-      if(correct) p.score++;
+      p.results[i] = { correct: judge(val, qData.kw), userAnswer: val };
       render();
     });
     card.appendChild(btn);
   } else {
-    const r = p.lastResult;
     const rBox = document.createElement("div");
     rBox.className = "result-box " + (r.correct ? "ok" : "ng");
     rBox.innerHTML = `
@@ -557,22 +634,20 @@ function renderQuestion(main, fac){
     `;
     card.appendChild(rBox);
 
-    const nextBtn = document.createElement("button");
-    nextBtn.className = "primary-btn";
-    nextBtn.textContent = (p.index < 14) ? "次の問題へ" : "結果を見る";
-    nextBtn.addEventListener("click", ()=>{
-      if(p.index < 14){
-        p.index++;
-        p.lastResult = null;
-        render();
-      } else {
+    // 最終問題だけは「次の問題」がないため、結果画面へ進むボタンを置く
+    if(i === TOTAL - 1){
+      const resultBtn = document.createElement("button");
+      resultBtn.className = "primary-btn";
+      resultBtn.textContent = "結果を見る";
+      resultBtn.addEventListener("click", ()=>{
         p.done = true;
         render();
-      }
-    });
-    card.appendChild(nextBtn);
+      });
+      card.appendChild(resultBtn);
+    }
   }
 
+  appendQuizControls(card, p);
   main.appendChild(card);
 }
 
@@ -581,8 +656,8 @@ function renderComplete(main, fac){
   const card = document.createElement("div");
   card.className = "card complete-screen";
   card.innerHTML = `
-    <div>${fac.name}　15問終了</div>
-    <div class="score-big">${p.score} / 15</div>
+    <div>${fac.name}　${TOTAL}問終了</div>
+    <div class="score-big">${scoreOf(p)} / ${TOTAL}</div>
     <div class="score-sub">正答数</div>
   `;
 
@@ -590,20 +665,12 @@ function renderComplete(main, fac){
   retryBtn.className = "secondary-btn";
   retryBtn.textContent = "この施設をもう一度解く";
   retryBtn.addEventListener("click", ()=>{
-    state.progress[fac.key] = {index:0, score:0, done:false, lastResult:null};
+    state.progress[fac.key] = newProgress();
     render();
   });
   card.appendChild(retryBtn);
 
-  const backBtn = document.createElement("button");
-  backBtn.className = "secondary-btn";
-  backBtn.textContent = "施設一覧に戻る";
-  backBtn.addEventListener("click", ()=>{
-    state.currentFacilityKey = null;
-    render();
-  });
-  card.appendChild(backBtn);
-
+  appendQuizControls(card, p);
   main.appendChild(card);
 }
 
